@@ -7,6 +7,7 @@ The page collects notes from constructing the unifam database on oscer at OU.
 # module load
 # the directory containing all the tools (executables) and their versions
 # the directory containing the data, including input, intermediate, and output data
+/work/omicsbio/lizhang12/database_build
 ```
 
 ## Construct the Database
