@@ -28,12 +28,14 @@ Download all the protein sequences from UniProt, and their annotation files in f
 
 For example, if you just use Reviewed (Swiss-Prot) database, 1) the sequences file is:
 ftp://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz
+
 2) the annotation file is:
 ftp://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.dat.gz
-# uncompress the download files
+```bash
+#uncompress the download files
 gunzip uniprot_sprot.fasta.gz
 gunzip uniprot_sprot.dat.gz
-
+```
 ### Step2 ###
 Sort all protein sequences by their sequence lengths in decreasing order, and cluster them with the following criteria: pairwise identity >= **80%**, and shorter protein is at least **80%** as long as the longer protein.
 
@@ -54,8 +56,9 @@ Generate the group files from the \*.uc file. Optionally one can also generate a
 
 _JJ is working on re-writing parse\_uc.py_
 _What's the current run time for the command?_
-# run-time is 2 secs
+
 ```bash
+# run-time is 2 secs
 python parse_uc.py --count -c all_cluster.count -g all_cluster.group uniprot_nomsa.uc
 ```
 
@@ -63,16 +66,17 @@ This will generate two group files: group_gs and group_sg. The first one has "gr
 
 ### Step4 ###
 Extract groups that have at least one sequence from SwissProt since we rely on the annotations from SwissProt to annotate the protein clusters. If the long protein sequences were not filtered out earlier, a cutoff can be specified here to only extract groups and corresponding sequences shorter than the cutoff length.
-#run-time is few secs 
+ 
 ```bash
+#run-time < 1 min
 python pull_uniprot.py -i all_cluster.group_sg -o sprot_cluster.group_sg -c 5000
 ```
 
 ### Step5 ###
 generate the tab-delimited annotation file for each groups with Swiss-Prot proteins using the SwissProt annotation flat file. (As of 2020, 270,357 clusters contain SwissProt proteins) 
-# run-time ~ 5 mins
-```bash
 
+```bash
+# run-time ~ 5 mins
 python annotation.py -d uniprot_sprot.dat -g swiss_cluster.group_sg -o swiss_group_annot.tab -v
 ```
 
@@ -80,7 +84,7 @@ python annotation.py -d uniprot_sprot.dat -g swiss_cluster.group_sg -o swiss_gro
 Split the fasta file with all Uniprot protein sequences into smaller chunks according to the group membership of the proteins. These files will be used as input for MSA with mafft, and to build HMMs with hmmbuild.
 
 Following is a sample SBATCH script that generate 28 big chunks each with 10000 groups in serial mode. Note that this step need to load all the sequences in the memory, so a machine with big memory is required. Optionally if `-f` is not specified then only the group file is split, and this does not use a lot of memory.
-# run-time < 1 min
+
 ```bash
 #!/bin/bash
 #SBATCH --partition=normal
@@ -95,8 +99,9 @@ Following is a sample SBATCH script that generate 28 big chunks each with 10000 
 fastaFile=uniprot_sorted.fasta
 groupFile=sprot_cluster.group_sg
 #(-s 10000 is default)
-split_group -f $fastaFile -g $groupFile -p test/split_
+# run-time < 1 min
 
+split_group -f $fastaFile -g $groupFile -p test/split_
 ```
 
 ### Step 7 ###
@@ -142,7 +147,7 @@ groupDir=test/
 aprun -n30 -d16 unifam_build -fd $groupDir -gd $groupDir -td /scratch/cjg -od HMM1
 ```
 
-Following is an example script of running this on OSCER at OU. In this case, we are using 4 nodes and 20 cores for each node to split the group and fasta files into smaller chunks.
+Following is an example script of running this on OSCER at OU. In this case, we are using 4 nodes and 20 cores for each node to split the group and fasta files into smaller chunks, **run time is 15 hours**.
 
 ```bash
 #!/bin/bash
