@@ -27,9 +27,7 @@ module load Biopython # this is required for step 5
 Download all the protein sequences from UniProt, and their annotation files in flat format. Click [here](http://www.uniprot.org/downloads) for link to the download page.
 
 For example, if you just use Reviewed (Swiss-Prot) database, 1) the sequences file is:
-ftp://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz
-
-2) the annotation file is:
+ftp://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz; 2) the annotation file is:
 ftp://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.dat.gz
 ```bash
 #uncompress the download files
