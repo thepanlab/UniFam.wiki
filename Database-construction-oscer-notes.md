@@ -7,13 +7,16 @@ The page collects notes from constructing the unifam database on oscer at OU.
 module load Python/3.6.4-intel-2018a
 
 module load Biopython # this is required for step 5 
-# Since UniProt release 2019_11 changes the format of FT and CC lines, this affects biopython parsing process and they fixed it in the latest release of biopython. It's better to install biopython yourself (pip install biopython --user) and make sure you are using the latest release. For more information, please see the following 2 links:
-https://github.com/biopython/biopython/issues/2417
-https://github.com/biopython/biopython/pull/2484
+# Since UniProt release 2019_11 changes the format of FT and CC lines, this affects 
+# biopython parsing process and they fixed it in the latest release of biopython. 
+# It's better to install biopython yourself (pip install biopython --user) and make sure
+# you are using the latest release. For more information, please see the following 2 links:
+# https://github.com/biopython/biopython/issues/2417
+# https://github.com/biopython/biopython/pull/2484
 
 # the directory containing all the tools (executables) and their versions
-/work/omicsbio/lizhang12/tools/UniFam/database_src/Debug/ : **unifam_build; split_group**
-/work/omicsbio/lizhang12/tools/UniFam/database_src/scripts : **annotation.py; parse_uc.py and pull_uniprot.py**
+/work/omicsbio/lizhang12/tools/UniFam/database_src/Debug/ : unifam_build; split_group
+/work/omicsbio/lizhang12/tools/UniFam/database_src/scripts : annotation.py; parse_uc.py and pull_uniprot.py
 # the directory containing the data, including input, intermediate, and output data
 /work/omicsbio/lizhang12/database_build
 ```
