@@ -29,53 +29,50 @@ Download all the protein sequences from UniProt, and their annotation files in f
 For example, if you just use Reviewed (Swiss-Prot) database, 1) the sequences file is:
 ftp://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz; 2) the annotation file is:
 ftp://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.dat.gz
+
 ```bash
 #uncompress the download files
 gunzip uniprot_sprot.fasta.gz
 gunzip uniprot_sprot.dat.gz
 ```
+
+Parse the flat file `uniprot_sprot.dat` and save the protein annotation as a `dict` in a json file.
+
+```bash
+time PYTHONPATH={unifam_git_root}/src python {unifam_git_root}/src/unifam/runners/parse_swissprot_annot.py \
+        --dat_file=uniprot_sprot.dat --out_file=uniprot_sprot.json
+```
+
+Split the fasta sequences in `uniprot_sprot.fasta` into 2 fasta files `uniprot_eukaryote.fasta` and `uniprot_non_eukaryote.fasta` in the given directory
+
+```bash
+time PYTHONPATH={unifam_git_root}/src python {unifam_git_root}/src/unifam/runners/split_sport_fasta.py \
+        --sp_json_file=uniprot_sprot.json --sp_fasta_file=uniprot_sprot.fasta --out_dir='.'
+```
+
 ### Step2 ###
 Sort all protein sequences by their sequence lengths in decreasing order, and cluster them with the following criteria: pairwise identity >= **80%**, and shorter protein is at least **80%** as long as the longer protein.
 
-We set the minimum sequence length to 30, which means proteins shorter than **30** amino acids won't be considered or clustered. We also filter out sequences longer than **5000** so that HMMER commands do not use too much memory (roughly within 1G). The clustering is done with *usearch* and the result is saved in the UC (USEARCH cluster) format. The description of the file can be found here:  [http://www.drive5.com/usearch/manual/opt_uc.html](http://www.drive5.com/usearch/manual/opt_uc.html)
+We set the minimum sequence length to 30, which means proteins shorter than **30** amino acids won't be considered or clustered. We also filter out sequences longer than **5000** so that HMMER commands do not use too much memory (roughly within 1G). The clustering is done with `usearch` and the result is saved in the UC (USEARCH cluster) format. The description of the file can be found here:  [http://www.drive5.com/usearch/manual/opt_uc.html](http://www.drive5.com/usearch/manual/opt_uc.html)
 
 _Please include the run time of each step, if it's run with job scheduling system, what's the job script?_
 
 ```bash
 # you need the 64 bit version of usearch to do large jobs that require a lot of memory
 # run-time < 5 min
+# replace uniprot_sprot.fasta by eukaryote or non_eukaryote fasta as needed
 
 usearch64 -sortbylength uniprot_sprot.fasta -output uniprot_sorted.fasta -minseqlength 30
 usearch64 -cluster_smallmem uniprot_sorted.fasta -id .80 -uc uniprot_nomsa.uc -minsl 0.8
 ```
 
 ### Step3 ###
-Generate the group files from the \*.uc file. Optionally one can also generate a count file that storing the group sizes. 
-
-_JJ is working on re-writing parse\_uc.py_
-_What's the current run time for the command?_
+Use the usearch cluster result, and parsed protein annotation, generate the annotation for each cluster. Only annotation that is useful in Pathologic is kept.
 
 ```bash
-# run-time is 2 secs
-python parse_uc.py --count -c all_cluster.count -g all_cluster.group uniprot_nomsa.uc
-```
-
-This will generate two group files: group_gs and group_sg. The first one has "groupID seqIDs" as columns and the second one has "seqID groupID" as columns.
-
-### Step4 ###
-Extract groups that have at least one sequence from SwissProt since we rely on the annotations from SwissProt to annotate the protein clusters. If the long protein sequences were not filtered out earlier, a cutoff can be specified here to only extract groups and corresponding sequences shorter than the cutoff length.
- 
-```bash
-#run-time < 1 min
-python pull_uniprot.py -i all_cluster.group_sg -o sprot_cluster.group_sg -c 5000
-```
-
-### Step5 ###
-generate the tab-delimited annotation file for each groups with Swiss-Prot proteins using the SwissProt annotation flat file. (As of 2020, 270,357 clusters contain SwissProt proteins) 
-
-```bash
-# run-time ~ 5 mins
-python annotation.py -d uniprot_sprot.dat -g swiss_cluster.group_sg -o swiss_group_annot.tab -v
+time PYTHONPATH={unifam_git_root}/src python {unifam_git_root}/src/unifam/runners/annot_cluster.py \
+        --sp_json_file=uniprot_sprot.json --uc_file=uniprot_nomsa.uc --out_file=cluster_annot.json \
+        --share_thresh=0.5
 ```
 
 ### Step 6 ###
